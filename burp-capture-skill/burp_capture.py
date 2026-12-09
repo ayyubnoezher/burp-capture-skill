@@ -552,7 +552,7 @@ def _highlight_body(line: str, theme: dict) -> str:
 # CSS  all values from OpenSuite Theme.java / PillTabbedPaneUI / FlatButtonUI
 # ---------------------------------------------------------------------------
 
-def generate_css(theme: dict, font_size: int = 14) -> str:
+def generate_css(theme: dict, font_size: int = 14, max_lines: int = 99) -> str:
     # OpenSuite Theme.java / Ui.java dynamic font system:
     #   DEFAULT_FONT_SIZE = 11;  FONT_SIZE = baseFontSize() → 9..24
     #   fontGrowth() = FONT_SIZE - DEFAULT_FONT_SIZE
@@ -577,7 +577,8 @@ def generate_css(theme: dict, font_size: int = 14) -> str:
     # OpenSuite LineGutter: charWidth('0') * max(2,digits) + 7
     # CSS box-sizing:border-box → width includes padding(2+3) + border(1)
     char_w = round(fs * 0.6 + 0.5)
-    gutter_w = char_w * 2 + 6
+    digits = max(2, len(str(max_lines)))
+    gutter_w = char_w * digits + 6
     return f"""
 * {{ margin:0; padding:0; box-sizing:border-box; }}
 /* FlatLaf ScrollBar: width=10, thumbInsets=2,2,2,2, thumbArc=999 */
@@ -1252,6 +1253,8 @@ def render_repeater(
     req_hl = highlight_http(request_raw, is_response=False, theme=theme)
     resp_hl = highlight_http(response_raw, is_response=True, theme=theme) if response_raw else ""
 
+    max_lines = max(len(request_raw.split("\n")), len(response_raw.split("\n")) if response_raw else 0)
+
     inspector = ""
     if show_inspector and response_raw:
         inspector = _inspector_html(request_raw, response_raw, theme)
@@ -1262,7 +1265,7 @@ def render_repeater(
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Burp Suite Professional — Repeater</title>
-<style>{generate_css(theme, font_size=font_size)}</style>
+<style>{generate_css(theme, font_size=font_size, max_lines=max_lines)}</style>
 </head>
 <body>
 <div class="burp-window">
@@ -1380,6 +1383,8 @@ def render_report(
             resp_hl = _apply_annotations(response_raw, resp_hl, redactions or [], "response")
             resp_hl = _apply_annotations(response_raw, resp_hl, highlights or [], "response")
 
+    max_lines = max(len(request_raw.split("\n")), len(response_raw.split("\n")) if response_raw else 0)
+
     resp_pane = ""
     if response_raw:
         resp_pane = f"""<div class="msg-pane">
@@ -1400,7 +1405,7 @@ def render_report(
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Burp Suite Professional — Report View</title>
-<style>{generate_css(theme, font_size=font_size)}
+<style>{generate_css(theme, font_size=font_size, max_lines=max_lines)}
 body {{ overflow:hidden; }}
 .report-wrap {{
     display:flex; border:1px solid {theme['border']};
@@ -1468,6 +1473,13 @@ def render_history(
     req_hl = highlight_http(sel.request_raw, theme=theme) if sel and sel.request_raw else ""
     resp_hl = highlight_http(sel.response_raw, is_response=True, theme=theme) if sel and sel.response_raw else ""
 
+    max_lines = 0
+    if sel:
+        if sel.request_raw:
+            max_lines = max(max_lines, len(sel.request_raw.split("\n")))
+        if sel.response_raw:
+            max_lines = max(max_lines, len(sel.response_raw.split("\n")))
+
     inspector = ""
     if show_inspector and sel and sel.response_raw:
         inspector = _inspector_html(sel.request_raw, sel.response_raw, theme)
@@ -1478,7 +1490,7 @@ def render_history(
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Burp Suite Professional — Logger</title>
-<style>{generate_css(theme, font_size=font_size)}</style>
+<style>{generate_css(theme, font_size=font_size, max_lines=max_lines)}</style>
 </head>
 <body>
 <div class="burp-window">
