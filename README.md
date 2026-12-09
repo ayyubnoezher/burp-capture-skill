@@ -1,20 +1,20 @@
 # Burp Capture Skill
 
-Pixel-accurate **Burp Suite Professional Repeater** screenshot generator for pentest reports. Designed as a skill for AI pentest agents — test with any HTTP tool, produce professional Burp-style evidence screenshots.
+Pixel-accurate **Burp Suite Professional Repeater** screenshot generator for pentest reports. Designed as a skill for AI pentest agents. Test with any HTTP tool, produce professional Burp-style evidence screenshots.
 
 ![Report Screenshot](examples/report-light.png)
 
 ## Why
 
-Pentest agents test using curl, Python requests, httpx, etc. — but reports need Burp Suite screenshots as evidence. This skill bridges that gap: feed it raw HTTP request/response text, get a pixel-accurate Burp Repeater screenshot as PNG.
+Pentest agents test using curl, Python requests, httpx, etc. but reports need Burp Suite screenshots as evidence. This skill bridges that gap: feed it raw HTTP request/response text, get a pixel-accurate Burp Repeater screenshot as PNG.
 
 ## Features
 
-- **Pixel-accurate Burp UI** — FlatLaf theme colors extracted from Burp Suite JAR
-- **Syntax highlighting** — HTTP methods, headers, cookies, JSON, XML, status codes
-- **5 annotation modes** — highlight evidence and redact sensitive data
-- **Light & dark themes** — matches Burp's actual theme rendering
-- **Self-contained** — just one Python file, no external dependencies beyond Playwright
+- **Pixel-accurate Burp UI** : FlatLaf theme colors extracted from Burp Suite JAR
+- **Syntax highlighting** : HTTP methods, headers, cookies, JSON, XML, status codes
+- **5 annotation modes** : highlight evidence and redact sensitive data
+- **Light & dark themes** : matches Burp's actual theme rendering
+- **Self-contained** : just one Python file, no external dependencies beyond Playwright
 
 ## Quick Start
 
@@ -72,7 +72,7 @@ finally:
 
 ## Annotations
 
-Mark evidence and redact sensitive data — like Burp Suite's Screenshot Mode plugin.
+Mark evidence and redact sensitive data, like Burp Suite's Screenshot Mode plugin.
 
 ![Annotated Screenshot](examples/annotated.png)
 
@@ -118,7 +118,7 @@ html = render_report(
 
 | Function | Use |
 |---|---|
-| `render_report(request_raw, response_raw, ...)` | Cropped report view — Request/Response panes only (recommended) |
+| `render_report(request_raw, response_raw, ...)` | Cropped report view, Request/Response panes only (recommended) |
 | `render_repeater(request_raw, response_raw, ...)` | Full Burp Repeater window with toolbar |
 | `render_history(entries, selected_index, ...)` | Logger / HTTP History view |
 
@@ -154,12 +154,13 @@ Automatically applied, Burp-accurate colors:
 ## File Structure
 
 ```
-skill/
-├── burp-capture.md     # Skill document (for AI agents)
-├── burp_capture.py     # HTML renderer
-├── LICENSE
+burp-capture-skill/
 ├── README.md
-└── examples/           # Screenshot examples
+├── LICENSE
+├── burp-capture-skill/
+│   ├── burp-capture.md     # Skill document (for AI agents)
+│   └── burp_capture.py     # HTML renderer
+└── examples/               # Screenshot examples
 ```
 
 ## For AI Agents
